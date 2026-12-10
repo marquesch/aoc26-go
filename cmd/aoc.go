@@ -12,7 +12,7 @@ import (
 	"github.com/marquesch/aoc26-go/internal/perilouspier"
 )
 
-var dayFuncMap = map[int]func(input string, part int) (int, error) {
+var dayFuncMap = map[int]func(input string, part int) (int, error){
 	1: dustyshed.Solution,
 	2: fulminatingfarmland.Solution,
 	3: foggyforest.Solution,
@@ -52,4 +52,5 @@ func main() {
 	}
 
 	fmt.Println(res)
+	os.Exit(0)
 }

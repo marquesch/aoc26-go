@@ -14,7 +14,6 @@ func Solution(input string, part int) (int, error) {
 		rawID = strings.TrimSpace(rawID)
 		id, err := strconv.Atoi(rawID)
 		if err != nil {
-			fmt.Printf("Invalid id: %s", rawID)
 			return 0, fmt.Errorf("invalid id %s", rawID)
 		}
 		freq, _ := idFreqs[id]

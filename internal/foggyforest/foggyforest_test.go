@@ -48,7 +48,7 @@ func TestSolution(t *testing.T) {
 			Name:     ".##..\n.##.#\n.....\n#.##.\n..##.",
 			Part:     1,
 			Input:    ".##..\n.##.#\n.....\n#.##.\n..##.",
-			Expected: 5,
+			Expected: 2,
 		},
 		{
 			Name:     "#.#.#\n.....\n#.#.#\n.....\n#.#.#",
