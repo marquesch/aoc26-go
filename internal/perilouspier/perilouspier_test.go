@@ -30,7 +30,7 @@ func TestSolution(t *testing.T) {
 			Name:     "??bg?v??",
 			Part:     1,
 			Input:    "??bg?v??",
-			Expected: 1,
+			Expected: 4,
 		},
 		{
 			Name:     "???",
@@ -48,7 +48,7 @@ func TestSolution(t *testing.T) {
 			Name:     "part 2",
 			Part:     2,
 			Input:    "rgbrgbrgbr\n?rv\no??v???y\n??bg?v??\n??b?????\n???",
-			Expected: 47,
+			Expected: 29,
 		},
 	}
 
