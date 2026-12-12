@@ -7,75 +7,24 @@ import (
 	"strings"
 )
 
-type button interface {
-	Press(string) string
+var (
+	buttons []button
+	results map[string]struct{}
+)
+
+func init() {
+	results = make(map[string]struct{})
 }
 
-type appendButton struct {
-	Value string
-}
-
-func (b *appendButton) Press(v string) string {
-	if v == "0" {
-		return b.Value
+func Solution(input string, part int) (int, error) {
+	buttons = getButtons(input)
+	if part == 1 {
+		return partOne()
 	}
-	return v + b.Value
-}
-
-type multButton struct {
-	Value int
-}
-
-func (b *multButton) Press(v string) string {
-	val, _ := strconv.Atoi(v)
-	return strconv.Itoa(val * b.Value)
-}
-
-type divButton struct {
-	Value int
-}
-
-func (b *divButton) Press(v string) string {
-	val, _ := strconv.Atoi(v)
-	return strconv.Itoa(val / b.Value)
-}
-
-type replButton struct {
-	ValueFrom string
-	ValueTo   string
-}
-
-func (b *replButton) Press(v string) string {
-	return strings.ReplaceAll(v, b.ValueFrom, b.ValueTo)
-}
-
-type octButton struct{}
-
-func (b *octButton) Press(v string) string {
-	val, _ := strconv.Atoi(v)
-	return strconv.FormatInt(int64(val), 8)
-}
-
-type bkspButton struct{}
-
-func (b *bkspButton) Press(v string) string {
-	v = v[:len(v)-1]
-	if v == "" {
-		v = "0"
-	}
-	return v
-}
-
-func constrainedExec(v string, btn button, maxLen int) string {
-	val := btn.Press(v)
-	if len(val) > maxLen {
-		return v
-	}
-	return val
+	return sumBranch("0"), nil
 }
 
 func getButtons(input string) []button {
-	var buttons []button
 	var btn button
 	var value int
 	for rawButton := range strings.SplitSeq(strings.TrimSpace(input), " ") {
@@ -104,7 +53,8 @@ func getButtons(input string) []button {
 	return buttons
 }
 
-func partOne(buttons []button, results map[string]struct{}, total int) (int, error) {
+func partOne() (int, error) {
+	total := 0
 	for _, firstBtn := range buttons {
 		for _, secondBtn := range buttons {
 			for _, thirdBtn := range buttons {
@@ -122,27 +72,17 @@ func partOne(buttons []button, results map[string]struct{}, total int) (int, err
 	return total, nil
 }
 
-func sumBranch(v string, buttons *[]button, results *map[string]struct{}) int {
-	_, exists := (*results)[v]
+func sumBranch(v string) int {
+	_, exists := results[v]
 	if exists {
 		return 0
 	}
 
-	(*results)[v] = struct{}{}
+	results[v] = struct{}{}
 	total, _ := strconv.Atoi(v)
 
-	for _, btn := range *buttons {
-		total += sumBranch(constrainedExec(v, btn, 4), buttons, results)
+	for _, btn := range buttons {
+		total += sumBranch(constrainedExec(v, btn, 4))
 	}
 	return total
-}
-
-func Solution(input string, part int) (int, error) {
-	buttons := getButtons(input)
-	results := make(map[string]struct{})
-	total := 0
-	if part == 1 {
-		return partOne(buttons, results, total)
-	}
-	return sumBranch("0", &buttons, &results), nil
 }

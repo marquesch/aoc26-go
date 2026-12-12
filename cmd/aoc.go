@@ -9,6 +9,7 @@ import (
 	"github.com/marquesch/aoc26-go/internal/dustyshed"
 	"github.com/marquesch/aoc26-go/internal/foggyforest"
 	"github.com/marquesch/aoc26-go/internal/fulminatingfarmland"
+	"github.com/marquesch/aoc26-go/internal/obscuredairfield"
 	"github.com/marquesch/aoc26-go/internal/perilouspier"
 	"github.com/marquesch/aoc26-go/internal/rythmicfactory"
 )
@@ -19,6 +20,7 @@ var dayFuncMap = map[int]func(input string, part int) (int, error){
 	3: foggyforest.Solution,
 	4: perilouspier.Solution,
 	5: rythmicfactory.Solution,
+	6: obscuredairfield.Solution,
 }
 
 func main() {
