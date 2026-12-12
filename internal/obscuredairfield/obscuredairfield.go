@@ -4,7 +4,6 @@ package obscuredairfield
 
 import (
 	"errors"
-	"fmt"
 	"strings"
 )
 
@@ -101,8 +100,7 @@ func getTransformationFunc(pos1A, pos1B, pos2A, pos2B [2]int) func(int, int) (in
 
 // NOTE: part 2 expects another signature (passing ids and coordinates),
 // so i decided to hardcode mentioned values instead.
-// return is also problematic, so i just printed it inside the function instead
-func Solution(input string, part int) (int, error) {
+func Solution(input string, part int) (any, error) {
 	pool := NewNodePool()
 	nodesByLen := make(map[int][]*Node)
 	for line := range strings.SplitSeq(strings.TrimSpace(input), "\n") {
@@ -139,7 +137,5 @@ func Solution(input string, part int) (int, error) {
 	node2026 := pool.GetNode(2026)
 	node2026x, node2026y := f(node2026.GetPos()[0], node2026.GetPos()[1])
 
-	fmt.Printf("%d,%d\n", node2026x, node2026y)
-
-	return 0, nil
+	return [2]int{node2026x, node2026y}, nil
 }

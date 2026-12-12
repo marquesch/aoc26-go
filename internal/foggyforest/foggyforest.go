@@ -16,7 +16,7 @@ func containsAll(treeMap map[[2]int]struct{}, points ...[2]int) bool {
 	return true
 }
 
-func Solution(input string, part int) (int, error) {
+func Solution(input string, part int) (any, error) {
 	treeMap := make(map[[2]int]struct{})
 	lines := strings.Split(strings.TrimSpace(input), "\n")
 	size := len(lines)

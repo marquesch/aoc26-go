@@ -16,7 +16,7 @@ func init() {
 	results = make(map[string]struct{})
 }
 
-func Solution(input string, part int) (int, error) {
+func Solution(input string, part int) (any, error) {
 	buttons = getButtons(input)
 	if part == 1 {
 		return partOne()

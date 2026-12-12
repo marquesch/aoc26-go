@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-func Solution(input string, part int) (int, error) {
+func Solution(input string, part int) (any, error) {
 	idFreqs := make(map[int]int)
 	for rawID := range strings.SplitSeq(input, "\n") {
 		rawID = strings.TrimSpace(rawID)

@@ -63,7 +63,7 @@ func partOne(input string) int {
 	return dist
 }
 
-func Solution(input string, part int) (int, error) {
+func Solution(input string, part int) (any, error) {
 	var dist int
 	if part == 1 {
 		dist = partOne(input)

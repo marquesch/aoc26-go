@@ -26,7 +26,7 @@ func isRepeatingColor(colorMap *map[int]rune, color rune, startingPos, step, siz
 	return true
 }
 
-func Solution(input string, part int) (int, error) {
+func Solution(input string, part int) (any, error) {
 	total := 0
 
 	if part == 2 {
