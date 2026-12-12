@@ -24,6 +24,11 @@ func (np *NodePool) Iter() iter.Seq[*Node] {
 	}
 }
 
+func (np *NodePool) GetNode(value int) *Node {
+	n, _ := np.pool[value]
+	return n
+}
+
 func (np *NodePool) AddNode(rawInput string) *Node {
 	rawLine := strings.Split(rawInput, "-")
 	value, _ := strconv.Atoi(rawLine[0])

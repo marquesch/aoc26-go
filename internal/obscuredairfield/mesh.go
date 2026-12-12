@@ -21,5 +21,6 @@ func (m *Mesh) PlaceNode(x, y int, n *Node) error {
 		return fmt.Errorf("[%d, %d] already occupied", x, y)
 	}
 	m.nodeMap[[2]int{x, y}] = n
+	n.SetPos(x, y)
 	return nil
 }

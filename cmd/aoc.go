@@ -51,7 +51,7 @@ func main() {
 
 	res, err := fn(input, partNum)
 	if err != nil {
-		fmt.Printf(err.Error())
+		fmt.Println(err.Error())
 		os.Exit(1)
 	}
 
