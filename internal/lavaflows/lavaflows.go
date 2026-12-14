@@ -4,6 +4,7 @@ package lavaflows
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -12,73 +13,182 @@ type Kind int
 
 const (
 	Between Kind = iota
-	Exact
-	Distance
+	Offset
+	Past
 )
 
+type Coordinate struct {
+	location     string
+	instructions []Instruction
+	*Vector
+}
+
+func NewCoordinate(location string) *Coordinate {
+	return &Coordinate{location: location, instructions: make([]Instruction, 0)}
+}
+
+func (c *Coordinate) AddInstruction(i Instruction) {
+	c.instructions = append(c.instructions, i)
+}
+
+func (c *Coordinate) AddPosition(v *Vector) {
+	c.Vector = v
+}
+
+type Vector struct {
+	x, y int
+}
+
+func NewVector(x, y int) Vector {
+	return Vector{x: x, y: y}
+}
+
+func Add(a, b Vector) Vector {
+	return NewVector(a.x+b.x, a.y+b.y)
+}
+
+func Sub(a, b Vector) Vector {
+	return NewVector(a.x-b.x, a.y-b.y)
+}
+
+func Mult(a Vector, b int) Vector {
+	return NewVector(a.x*b, a.y*b)
+}
+
+func Div(a Vector, b int) Vector {
+	return NewVector(a.x/b, a.y/b)
+}
+
 type Instruction struct {
-	location string
-	kind     Kind
-
-	coord [2]int
-	dif   [2]int
-	ref   string
-	refs  [2]string
+	kind    Kind
+	offset  Vector
+	initial *Coordinate
+	other   *Coordinate
 }
 
-func NewExact(location string, coord [2]int) Instruction {
+func NewOffset(initial *Coordinate, offset Vector) Instruction {
 	return Instruction{
-		location: location,
-		kind:     Exact,
-		coord:    coord,
+		kind:    Offset,
+		initial: initial,
+		offset:  offset,
 	}
 }
 
-func NewDistance(location string, ref string, dif [2]int) Instruction {
+func NewBetween(initial, other *Coordinate) Instruction {
 	return Instruction{
-		location: location,
-		kind:     Distance,
-		ref:      ref,
-		dif:      dif,
+		kind:    Between,
+		initial: initial,
+		other:   other,
 	}
 }
 
-func NewBetween(location string, refs [2]string) Instruction {
+func NewPast(initial, other *Coordinate) Instruction {
 	return Instruction{
-		location: location,
-		kind:     Between,
-		refs:     refs,
+		kind:    Past,
+		initial: initial,
+		other:   other,
 	}
 }
 
 func Solution(input string, part int) (any, error) {
-	instructions := make(map[string]Instruction)
+	coordinates := make(map[string]*Coordinate)
 	for line := range strings.SplitSeq(strings.TrimSpace(input), "\n") {
-		instruction := parseInstruction(line)
-		instructions[instruction.location] = instruction
-	}
+		raw := strings.Split(strings.TrimSpace(line), " ")
+		location := raw[0]
+		c, _ := coordinates[location]
+		if c == nil {
+			c = NewCoordinate(location)
+			coordinates[location] = c
+		}
+		switch raw[2] {
+		case "at":
+			v := parseVector(raw[3])
+			coordinates[location].AddPosition(&v)
+		case "between":
+			from := raw[3]
+			fromCoord, _ := coordinates[from]
+			if fromCoord == nil {
+				fromCoord = NewCoordinate(from)
+				coordinates[from] = fromCoord
+			}
 
-	var getCoord func(string) [2]int
-	getCoord = func(location string) [2]int {
-		fmt.Printf("getting %s\n", location)
-		i, exists := instructions[location]
-		if !exists {
-			panic("deu erradoo")
-		}
-		switch i.kind {
-		case Exact:
-			return i.coord
-		case Distance:
-			pos := getCoord(i.ref)
-			return [2]int{pos[0] + i.dif[0], pos[1] + i.dif[1]}
-		case Between:
-			pos1 := getCoord(i.refs[0])
-			pos2 := getCoord(i.refs[1])
-			dist := [2]int{pos2[0] - pos1[0], pos2[1] - pos1[1]}
-			return [2]int{pos1[0] + dist[0]/2, pos1[1] + dist[1]/2}
+			to := raw[5]
+			toCoord, _ := coordinates[to]
+			if toCoord == nil {
+				toCoord = NewCoordinate(to)
+				coordinates[to] = toCoord
+			}
+
+			c.AddInstruction(NewBetween(fromCoord, toCoord))
+			fromCoord.AddInstruction(NewPast(toCoord, c))
+			toCoord.AddInstruction(NewPast(fromCoord, c))
 		default:
-			return [2]int{}
+			from := raw[4]
+			fromCoord, _ := coordinates[from]
+			if fromCoord == nil {
+				fromCoord = NewCoordinate(from)
+				coordinates[from] = fromCoord
+			}
+
+			v := parseVector(raw[2])
+			c.AddInstruction(NewOffset(fromCoord, v))
+			fromCoord.AddInstruction(NewOffset(c, Mult(v, -1)))
 		}
+	}
+	var getCoord func(string, []string) *Vector
+	getCoord = func(location string, chain []string) *Vector {
+		chain = append(chain, location)
+		c, exists := coordinates[location]
+		if !exists {
+			panic(fmt.Sprintf("could not find coordinate %s", location))
+		}
+		if c.Vector != nil {
+			return c.Vector
+		}
+
+		for _, i := range c.instructions {
+			if i.initial != nil && slices.Contains(chain, i.initial.location) {
+				continue
+			}
+			if i.other != nil && slices.Contains(chain, i.other.location) {
+				continue
+			}
+			switch i.kind {
+			case Offset:
+				pos := getCoord(i.initial.location, chain)
+				if pos == nil {
+					continue
+				}
+				v := Add(*pos, i.offset)
+				c.Vector = &v
+				return c.Vector
+			case Between:
+				initialPos := getCoord(i.initial.location, chain)
+				if initialPos == nil {
+					continue
+				}
+				finalPos := getCoord(i.other.location, chain)
+				if finalPos == nil {
+					continue
+				}
+				v := Add(*initialPos, Div(Sub(*finalPos, *initialPos), 2))
+				c.Vector = &v
+				return c.Vector
+			case Past:
+				initialPos := getCoord(i.initial.location, chain)
+				if initialPos == nil {
+					continue
+				}
+				finalPos := getCoord(i.other.location, chain)
+				if finalPos == nil {
+					continue
+				}
+				v := Add(*finalPos, Mult(Sub(*finalPos, *initialPos), 2))
+				c.Vector = &v
+				return c.Vector
+			}
+		}
+		return nil
 	}
 
 	var word string
@@ -87,25 +197,17 @@ func Solution(input string, part int) (any, error) {
 	} else {
 		word = "X"
 	}
-	return getCoord(word), nil
+
+	pos := getCoord(word, make([]string, 0))
+	if pos == nil {
+		panic("fodeu de vez")
+	}
+	return [2]int{pos.x, pos.y}, nil
 }
 
-func parseCoord(raw string) [2]int {
+func parseVector(raw string) Vector {
 	splitted := strings.Split(raw, ",")
 	x, _ := strconv.Atoi(splitted[0])
 	y, _ := strconv.Atoi(splitted[1])
-	return [2]int{x, y}
-}
-
-func parseInstruction(line string) Instruction {
-	raw := strings.Split(strings.TrimSpace(line), " ")
-	location := raw[0]
-	switch raw[2] {
-	case "at":
-		return NewExact(location, parseCoord(raw[3]))
-	case "between":
-		return NewBetween(location, [2]string{raw[3], raw[5]})
-	default:
-		return NewDistance(location, raw[4], parseCoord(raw[2]))
-	}
+	return NewVector(x, y)
 }
