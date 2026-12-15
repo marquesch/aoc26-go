@@ -21,6 +21,12 @@ func TestSolution(t *testing.T) {
 			Input:    "Seed: abcde\nPassword start: 60\nPassword length: 8",
 			Expected: "dceacbed",
 		},
+		{
+			Name:     "abcde",
+			Part:     2,
+			Input:    "Seed: abcde\nPassword start: 60\nPassword length: 8",
+			Expected: "edebcaac",
+		},
 	}
 
 	testutil.RunTests(Solution, cases, t)
@@ -28,34 +34,34 @@ func TestSolution(t *testing.T) {
 
 func TestGetPasswordStringBetween(t *testing.T) {
 	cases := []getReversedStringBetweenTestCase{
-		// {
-		// 	name:     "abcde,0,5",
-		// 	seed:     "abcde",
-		// 	a:        0,
-		// 	b:        5,
-		// 	expected: "abcde",
-		// },
-		// {
-		// 	name:     "abcde,5,7",
-		// 	seed:     "abcde",
-		// 	a:        5,
-		// 	b:        7,
-		// 	expected: "ac",
-		// },
-		// {
-		// 	name:     "abcde,6,7",
-		// 	seed:     "abcde",
-		// 	a:        6,
-		// 	b:        8,
-		// 	expected: "cb",
-		// },
-		// {
-		// 	name:     "abcde,5,9",
-		// 	seed:     "abcde",
-		// 	a:        5,
-		// 	b:        9,
-		// 	expected: "acbe",
-		// },
+		{
+			name:     "abcde,0,5",
+			seed:     "abcde",
+			a:        0,
+			b:        5,
+			expected: "abcde",
+		},
+		{
+			name:     "abcde,5,7",
+			seed:     "abcde",
+			a:        5,
+			b:        7,
+			expected: "ac",
+		},
+		{
+			name:     "abcde,6,7",
+			seed:     "abcde",
+			a:        6,
+			b:        8,
+			expected: "cb",
+		},
+		{
+			name:     "abcde,5,9",
+			seed:     "abcde",
+			a:        5,
+			b:        9,
+			expected: "acbe",
+		},
 		{
 			name:     "abcde,39,44",
 			seed:     "abcde",
@@ -63,13 +69,13 @@ func TestGetPasswordStringBetween(t *testing.T) {
 			b:        44,
 			expected: "ebbed",
 		},
-		// {
-		// 	name:     "abcde,59,67",
-		// 	seed:     "abcde",
-		// 	a:        59,
-		// 	b:        67,
-		// 	expected: "dceacbed",
-		// },
+		{
+			name:     "abcde,59,67",
+			seed:     "abcde",
+			a:        59,
+			b:        67,
+			expected: "dceacbed",
+		},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

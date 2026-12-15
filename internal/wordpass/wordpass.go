@@ -3,7 +3,6 @@
 package wordpass
 
 import (
-	"fmt"
 	"math"
 	"strconv"
 	"strings"
@@ -25,7 +24,7 @@ func parseParams(input string) (string, int, int) {
 	start, _ := strconv.Atoi(strings.TrimSpace(lines[1])[16:])
 	length, _ := strconv.Atoi(strings.TrimSpace(lines[2])[17:])
 
-	return seed, start, length
+	return seed, start - 1, length
 }
 
 func reverseString(input string) string {
@@ -37,8 +36,6 @@ func reverseString(input string) string {
 }
 
 func calculatePasswordBetween(seed string, a, b int) (rev string) {
-	fmt.Printf("[%d, %d) -> %s\n", a, b, "abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc"[a:b])
-	defer func() { fmt.Printf("[%d, %d) <- %s\n", a, b, rev) }()
 	seedLen := len(seed)
 	if b <= seedLen {
 		return seed[a:b]
@@ -47,19 +44,17 @@ func calculatePasswordBetween(seed string, a, b int) (rev string) {
 	i := int(math.Ceil(solveForX(1, 1, -2*(b-seedLen))))
 	lastIdx := seedLen + (i*i+i)/2
 	initialIdx := lastIdx - i
-	fmt.Printf("i: %d, last: %d, initial: %d\n", i, lastIdx, initialIdx)
 	res := ""
 	if a < initialIdx {
 		res += calculatePasswordBetween(seed, a, initialIdx)
 		res += calculatePasswordBetween(seed, initialIdx, b)
 	} else {
-		res += reverseString(calculatePasswordBetween(seed, i, 2*i)[a-initialIdx : b-initialIdx])
+		res += reverseString(calculatePasswordBetween(seed, i-1, 2*i-1))[a-initialIdx : b-initialIdx]
 	}
 
 	return res
 }
 
 func solveForX(a, b, c int) float64 {
-	fmt.Printf("solveForX: %f\n", (-float64(b)+math.Sqrt(float64(b*b-4*a*c)))/2*float64(a))
 	return (-float64(b) + math.Sqrt(float64(b*b-4*a*c))) / 2 * float64(a)
 }
