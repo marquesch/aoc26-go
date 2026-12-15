@@ -13,6 +13,7 @@ import (
 	"github.com/marquesch/aoc26-go/internal/obscuredairfield"
 	"github.com/marquesch/aoc26-go/internal/perilouspier"
 	"github.com/marquesch/aoc26-go/internal/rythmicfactory"
+	"github.com/marquesch/aoc26-go/internal/wordpass"
 )
 
 var dayFuncMap = map[int]func(input string, part int) (any, error){
@@ -23,6 +24,7 @@ var dayFuncMap = map[int]func(input string, part int) (any, error){
 	5: rythmicfactory.Solution,
 	6: obscuredairfield.Solution,
 	7: lavaflows.Solution,
+	8: wordpass.Solution,
 }
 
 func main() {
@@ -59,6 +61,7 @@ func main() {
 
 	switch r := res.(type) {
 	case int:
+	case string:
 		fmt.Println(r)
 	case [2]int:
 		fmt.Printf("%d,%d\n", r[0], r[1])
